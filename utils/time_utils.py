@@ -1,2 +1,2 @@
-def hours_to_blocks(hours):
-    return hours // 1
+def split_into_sessions(hours):
+    return [{"duration": 50, "break": 10} for _ in range(hours)]

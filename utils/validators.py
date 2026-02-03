@@ -1,2 +1,2 @@
-def validate_username(username):
-    return len(username) >= 3
+def valid_password(password):
+    return len(password) >= 6

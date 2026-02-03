@@ -1,29 +1,35 @@
-from flask import Blueprint, request, redirect, render_template
+from flask import Blueprint, render_template, request, redirect, flash
 from flask_login import login_user, logout_user
-from models.user import User
 from database.db import db
+from auth.models import User
 
 auth_bp = Blueprint("auth", __name__)
 
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        user = User.query.filter_by(username=request.form["username"]).first()
-        if user and user.password == request.form["password"]:
+        username = request.form["username"]
+        password = request.form["password"]
+        user = User.query.filter_by(username=username).first()
+        if user and user.password == password:
             login_user(user)
             return redirect("/dashboard")
+        else:
+            flash("Wrong username or password", "error")
     return render_template("login.html")
 
 @auth_bp.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
-        user = User(
-            username=request.form["username"],
-            password=request.form["password"]
-        )
-        db.session.add(user)
-        db.session.commit()
-        return redirect("/login")
+        username = request.form["username"]
+        password = request.form["password"]
+        if not User.query.filter_by(username=username).first():
+            user = User(username=username, password=password)
+            db.session.add(user)
+            db.session.commit()
+            return redirect("/login")
+        else:
+            flash("Username already exists", "error")
     return render_template("register.html")
 
 @auth_bp.route("/logout")
